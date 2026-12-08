@@ -10,6 +10,7 @@ Package: my-dte
 Architecture: all
 Depends:
  ${misc:Depends},
+ cage,
  brightnessctl,
  bluez,
  blueman,

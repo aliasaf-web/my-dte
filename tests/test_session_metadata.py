@@ -20,6 +20,16 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertIn("Exec=/usr/bin/my-dte-session", contents)
         self.assertIn("DesktopNames=MyDTE;", contents)
 
+    def test_greeter_uses_gtkgreet_documented_cage_host(self):
+        greeter = (ROOT / "tools/my-dte-greeter").read_text()
+        installer = (ROOT / "tools/install-debian.sh").read_text()
+        config = (ROOT / "tools/share/greetd/config.toml").read_text()
+        self.assertIn("/usr/bin/cage -s -- /usr/bin/gtkgreet -l -c /usr/bin/my-dte-session", greeter)
+        self.assertIn("cage labwc", installer)
+        self.assertIn('command = "/usr/bin/my-dte-greeter"', config)
+        self.assertIn('user = "_greetd"', config)
+        self.assertIn("command[[:space:]]*=.*agreety", installer)
+
     def test_user_session_clears_greeter_config_directory(self):
         contents = (ROOT / "tools/my-dte-session").read_text()
         self.assertIn('"${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg', contents)

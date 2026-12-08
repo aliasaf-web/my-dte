@@ -51,7 +51,7 @@ trap restore_greeter_service EXIT HUP INT TERM
 
 apt-get update
 apt-get install -y --no-install-recommends \
-    labwc \
+    cage labwc \
     python3 python3-gi gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 \
     dbus-user-session network-manager nm-connection-editor \
     pipewire-audio pipewire-pulse wireplumber \
@@ -67,14 +67,13 @@ apt-get install -y --no-install-recommends \
 
 install -d -m 0755 /usr/lib/my-dte /usr/bin /usr/share/wayland-sessions \
     /usr/share/applications /usr/share/my-dte/labwc /usr/share/xdg-desktop-portal \
-    /etc/greetd /etc/greetd/xdg/labwc
+    /etc/greetd
 cp -R "$ROOT/src/my_dte" /usr/lib/my-dte/
 install -m 0755 "$ROOT/tools/my-dte-shell" /usr/bin/my-dte-shell
 install -m 0755 "$ROOT/tools/my-dte-session" /usr/bin/my-dte-session
 install -m 0755 "$ROOT/tools/my-dte-user-setup" /usr/bin/my-dte-user-setup
 install -m 0755 "$ROOT/tools/my-dte-greeter" /usr/bin/my-dte-greeter
 install -m 0755 "$ROOT/tools/my-dte-screenshot" /usr/bin/my-dte-screenshot
-install -m 0755 "$ROOT/tools/share/greetd/xdg/labwc/autostart" /etc/greetd/xdg/labwc/autostart
 install -m 0644 "$ROOT/tools/share/wayland-sessions/my-dte.desktop" /usr/share/wayland-sessions/my-dte.desktop
 install -m 0644 "$ROOT/tools/share/applications/my-dte-settings.desktop" /usr/share/applications/my-dte-settings.desktop
 install -m 0755 "$ROOT/tools/share/labwc/autostart" /usr/share/my-dte/labwc/autostart
@@ -82,7 +81,7 @@ install -m 0644 "$ROOT/tools/share/labwc/rc.xml" /usr/share/my-dte/labwc/rc.xml
 install -m 0644 "$ROOT/tools/share/xdg-desktop-portal/mydte-portals.conf" \
     /usr/share/xdg-desktop-portal/mydte-portals.conf
 if [ ! -e /etc/greetd/config.toml ] || \
-    grep -Eq '^[[:space:]]*command[[:space:]]*=[[:space:]]*"agreety --cmd /bin/sh"' /etc/greetd/config.toml; then
+    grep -Eq '^[[:space:]]*command[[:space:]]*=.*agreety' /etc/greetd/config.toml; then
     install -m 0644 "$ROOT/tools/share/greetd/config.toml" /etc/greetd/config.toml
 else
     echo "Keeping existing /etc/greetd/config.toml; review it if you want greetd to start my-dte."
