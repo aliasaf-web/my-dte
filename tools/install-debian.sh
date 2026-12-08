@@ -23,6 +23,18 @@ if [ ! -d "$ROOT/src/my_dte" ] || [ ! -f "$ROOT/tools/my-dte-shell" ]; then
 fi
 
 export DEBIAN_FRONTEND=noninteractive
+# This installer uses systemd units for greetd, NetworkManager, and graphical
+# boot. Minimal installs can omit systemd-sysv; bootstrap it before any
+# systemctl calls and require a reboot if it becomes PID 1 only on next boot.
+if ! command -v systemctl >/dev/null 2>&1 || \
+    [ "$(cat /proc/1/comm 2>/dev/null || true)" != systemd ]; then
+    apt-get update
+    apt-get install -y systemd systemd-sysv
+    if [ "$(cat /proc/1/comm 2>/dev/null || true)" != systemd ]; then
+        echo "systemd is installed. Reboot, then run this installer again." >&2
+        exit 0
+    fi
+fi
 # Avoid a package post-install starting the login greeter before its my-dte
 # configuration is in place; restore the service even if APT fails.
 GREETER_MASKED=0
@@ -49,6 +61,7 @@ apt-get install -y --no-install-recommends \
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk \
     polkitd lxqt-policykit pavucontrol wdisplays \
     bluez blueman libnotify-bin \
+    systemd systemd-sysv \
     greetd gtkgreet \
     fonts-dejavu-core
 

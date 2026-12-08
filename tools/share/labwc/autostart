@@ -6,4 +6,6 @@ command -v swaybg >/dev/null 2>&1 && swaybg -c '#151922' >/dev/null 2>&1 &
 command -v mako >/dev/null 2>&1 && mako >/dev/null 2>&1 &
 command -v swayidle >/dev/null 2>&1 && swayidle -w timeout 300 'swaylock -f' before-sleep 'swaylock -f' >/dev/null 2>&1 &
 command -v lxqt-policykit-agent >/dev/null 2>&1 && lxqt-policykit-agent >/dev/null 2>&1 &
-my-dte-shell >/dev/null 2>&1 &
+state_dir=${XDG_STATE_HOME:-"$HOME/.local/state"}/my-dte
+mkdir -p "$state_dir" 2>/dev/null || true
+my-dte-shell >>"$state_dir/shell.log" 2>&1 &

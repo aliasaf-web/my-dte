@@ -5,6 +5,14 @@ set -eu
 if [ "${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg ]; then
     unset XDG_CONFIG_HOME
 fi
+# The authenticated session starts its own compositor; never inherit the
+# greeter compositor's client connection from the environment.
+unset WAYLAND_DISPLAY WAYLAND_SOCKET DISPLAY
+state_dir=${XDG_STATE_HOME:-"$HOME/.local/state"}/my-dte
+if mkdir -p "$state_dir" 2>/dev/null; then
+    exec >>"$state_dir/session.log" 2>&1
+fi
+printf 'Starting my-dte session for %s\n' "${USER:-unknown}"
 export XDG_SESSION_TYPE=wayland
 export XDG_SESSION_DESKTOP=my-dte
 export XDG_CURRENT_DESKTOP=MyDTE

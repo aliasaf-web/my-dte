@@ -24,6 +24,8 @@ class SessionMetadataTests(unittest.TestCase):
         contents = (ROOT / "tools/my-dte-session").read_text()
         self.assertIn('"${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg', contents)
         self.assertIn("unset XDG_CONFIG_HOME", contents)
+        self.assertIn("unset WAYLAND_DISPLAY WAYLAND_SOCKET DISPLAY", contents)
+        self.assertIn('session.log', contents)
         self.assertLess(contents.index("unset XDG_CONFIG_HOME"), contents.index("my-dte-user-setup"))
 
     def test_installer_is_debian_13_specific_and_does_not_use_remote_scripts(self):
@@ -31,6 +33,7 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertIn('"${VERSION_ID:-}" != 13', contents)
         self.assertNotIn("curl |", contents)
         self.assertNotIn("wget |", contents)
+        self.assertIn("apt-get install -y systemd systemd-sysv", contents)
 
     def test_external_interfaces_are_cross_referenced(self):
         sources = (ROOT / "docs/SOURCES.md").read_text()
