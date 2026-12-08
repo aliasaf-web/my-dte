@@ -1,0 +1,2 @@
+#!/bin/sh
+# Intentionally empty: do not launch the user desktop in the greeter session.

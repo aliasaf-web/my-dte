@@ -1,0 +1,13 @@
+#!/bin/sh
+# Seed only missing labwc files; never replace a user's existing preferences.
+set -eu
+config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
+config_dir="$config_root/labwc"
+mkdir -p "$config_dir"
+for file in rc.xml autostart; do
+    if [ ! -e "$config_dir/$file" ]; then
+        mode=0644
+        [ "$file" != autostart ] || mode=0755
+        install -m "$mode" "/usr/share/my-dte/labwc/$file" "$config_dir/$file"
+    fi
+done

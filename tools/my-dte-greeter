@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Keep the greeter's compositor session isolated from the user's shell config.
+export XDG_CONFIG_HOME=/etc/greetd/xdg
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=MyDTE-Greeter
+# Run the native GTK greeter inside labwc; exit the compositor when login ends.
+exec /usr/bin/labwc --session "gtkgreet -l -c /usr/bin/my-dte-session"

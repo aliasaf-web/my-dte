@@ -1,0 +1,5 @@
+my-dte (0.1.0) unstable; urgency=medium
+
+  * Initial installable Debian 13 Wayland desktop session.
+
+ -- aliasaf-web <360633034+aliasaf-web@users.noreply.github.com>  Mon, 07 Dec 2026 00:00:00 +0000

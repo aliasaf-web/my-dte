@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=my-dte
+Comment=A clean, minimal Debian Wayland desktop
+Exec=/usr/bin/my-dte-session
+TryExec=/usr/bin/labwc
+Type=Application
+DesktopNames=MyDTE;

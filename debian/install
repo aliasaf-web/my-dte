@@ -1,0 +1,13 @@
+src/my_dte/__init__.py usr/lib/my-dte/my_dte
+src/my_dte/shell.py usr/lib/my-dte/my_dte
+src/my_dte/state.py usr/lib/my-dte/my_dte
+tools/my-dte-shell usr/bin
+tools/my-dte-session usr/bin
+tools/my-dte-user-setup usr/bin
+tools/my-dte-greeter usr/bin
+tools/my-dte-screenshot usr/bin
+tools/share/wayland-sessions/my-dte.desktop usr/share/wayland-sessions
+tools/share/applications/my-dte-settings.desktop usr/share/applications
+tools/share/labwc/autostart usr/share/my-dte/labwc
+tools/share/labwc/rc.xml usr/share/my-dte/labwc
+tools/share/xdg-desktop-portal/mydte-portals.conf usr/share/xdg-desktop-portal

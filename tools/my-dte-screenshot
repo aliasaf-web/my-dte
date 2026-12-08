@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+if ! command -v grim >/dev/null 2>&1 || ! command -v slurp >/dev/null 2>&1; then
+    notify-send "Screenshot tools are not installed" 2>/dev/null || true
+    exit 1
+fi
+selection=$(slurp) || exit 0
+[ -n "$selection" ] || exit 0
+mkdir -p "$HOME/Pictures/Screenshots"
+file="$HOME/Pictures/Screenshots/$(date +%F-%H%M%S).png"
+grim -g "$selection" "$file"
+notify-send "Screenshot saved" "$file" 2>/dev/null || true
