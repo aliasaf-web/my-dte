@@ -26,6 +26,12 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertNotIn("curl |", contents)
         self.assertNotIn("wget |", contents)
 
+    def test_external_interfaces_are_cross_referenced(self):
+        sources = (ROOT / "docs/SOURCES.md").read_text()
+        for topic in ("GTK4 Layer Shell", "labwc", "greetd", "NetworkManager", "WirePlumber"):
+            self.assertIn(topic, sources)
+        self.assertIn("first-party", sources)
+
 
 if __name__ == "__main__":
     unittest.main()

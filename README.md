@@ -32,6 +32,10 @@ For a native binary package, install the build tools and run `dpkg-buildpackage 
 
 The default install uses GTK4 and the GTK4 layer-shell protocol for the panel and launcher. Existing Debian utilities handle hardware-sensitive jobs such as display arrangement and sound mixing. The default package set includes a browser and file manager but no office suite, dock, widget collection, or desktop effects.
 
+## Source provenance
+
+The my-dte shell and installer are first-party project code. The GTK, labwc, greetd, NetworkManager, PipeWire, Wayland, and Debian interfaces they integrate with are cross-referenced in [`docs/SOURCES.md`](docs/SOURCES.md), including the one adapted GTK4 Layer Shell library-load idiom. No other desktop's shell or source tree is vendored. The implementation review, corrections, checks, and remaining validation gaps are recorded in [`docs/AUDIT.md`](docs/AUDIT.md).
+
 ## Project layout
 
 - `src/my_dte/` — GTK4 panel, launcher, settings hub, and system-state adapters.

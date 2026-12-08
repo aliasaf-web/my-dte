@@ -1,4 +1,8 @@
-"""Original GTK4 panel and launcher for the my-dte Wayland session."""
+"""Original GTK4 panel and launcher for the my-dte Wayland session.
+
+External API provenance and the one adapted library-load idiom are indexed in
+``docs/SOURCES.md``; no upstream desktop shell source is vendored here.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +12,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import uuid
@@ -32,6 +35,7 @@ from .state import (
     battery_state,
     brightness_available,
     command,
+    create_nm_passwd_file,
     has_bluetooth_controller,
     volume_state,
     wifi_state,
@@ -109,6 +113,7 @@ class Panel:
         Gtk4LayerShell.set_keyboard_mode(
             self.window, Gtk4LayerShell.KeyboardMode.NONE
         )
+        self.window.connect("close-request", self.cleanup)
 
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
         bar.set_margin_start(10)
@@ -139,7 +144,6 @@ class Panel:
         bar.append(self.audio_button)
 
         self.brightness_button: Gtk.Button | None = None
-        self.brightness_scale: Gtk.Scale | None = None
         if brightness_available():
             self.brightness_button = button("☼", "Screen brightness", self.open_brightness)
             bar.append(self.brightness_button)
@@ -163,11 +167,22 @@ class Panel:
         GLib.timeout_add_seconds(5, self.refresh)
         self.window.present()
 
+    def cleanup(self, *_args) -> bool:
+        for popover in _POPOVERS.values():
+            if popover.get_parent() is not None:
+                popover.unparent()
+        _POPOVERS.clear()
+        return False
+
     def switch_workspace(self, _button: Gtk.Button, number: int) -> None:
         # labwc provides no general-purpose IPC; use its configured keyboard
         # bindings through wtype, keeping the compositor as the source of truth.
         if shutil.which("wtype"):
             run("wtype", "-M", "logo", "-k", str(number), "-m", "logo")
+
+    def refresh_once(self) -> bool:
+        self.refresh()
+        return False
 
     def refresh(self) -> bool:
         enabled, ssid = wifi_state()
@@ -246,6 +261,7 @@ class Panel:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 text=True,
+                env={**os.environ, "LC_ALL": "C"},
             )
         except OSError:
             self.populate_networks(networks, "")
@@ -258,9 +274,12 @@ class Panel:
         if process.poll() is None and time.monotonic() < deadline:
             return True
         if process.poll() is None:
-            process.kill()
-            process.wait(timeout=1)
-        output = process.stdout.read() if process.stdout else ""
+            try:
+                process.kill()
+                process.wait(timeout=1)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        output = process.stdout.read() if process.stdout and process.poll() is not None else ""
         self.populate_networks(container, output)
         return False
 
@@ -281,17 +300,22 @@ class Panel:
             found.add(name)
             row = Gtk.Button(label=f"{name}   {signal}%")
             row.set_halign(Gtk.Align.FILL)
-            row.connect("clicked", self.connect_wifi, name, bool(security))
+            row.set_tooltip_text(security or "Open network")
+            row.connect("clicked", self.connect_wifi, name, security)
             container.append(row)
         if not found:
             empty = Gtk.Label(label="No networks found. Check that Wi-Fi is on.")
             empty.set_wrap(True)
             container.append(empty)
 
-    def connect_wifi(self, _button: Gtk.Button, ssid: str, secured: bool) -> None:
-        if not secured:
+    def connect_wifi(self, _button: Gtk.Button, ssid: str, security: str) -> None:
+        if not security:
             run("nmcli", "dev", "wifi", "connect", ssid)
-            GLib.timeout_add_seconds(2, self.refresh)
+            GLib.timeout_add_seconds(2, self.refresh_once)
+            return
+        if any(token in security.upper() for token in ("802.1X", "EAP", "WEP", "WPA3", "SAE")):
+            run("nm-connection-editor")
+            run("notify-send", "Wi-Fi", "Use Network settings for enterprise, WEP, or WPA3 security.")
             return
         dialog = Gtk.Dialog(title=f"Connect to {ssid}", transient_for=self.window, modal=True)
         dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
@@ -324,13 +348,26 @@ class Panel:
         connection_id = f"my-dte-{uuid.uuid4().hex}"
         secret_file = ""
         connected = False
+        env = {**os.environ, "LC_ALL": "C"}
+
+        def delete_profile() -> None:
+            try:
+                subprocess.run(
+                    ["nmcli", "connection", "delete", "id", connection_id],
+                    check=False,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10,
+                    env=env,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+
         try:
-            fd, secret_file = tempfile.mkstemp(
-                prefix="my-dte-wifi-", dir=os.environ.get("XDG_RUNTIME_DIR") or None
-            )
-            os.fchmod(fd, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                stream.write(f"wifi-sec.psk:{password}\n")
+            runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
+            if not runtime_dir:
+                raise OSError("XDG_RUNTIME_DIR is not set")
+            secret_file = create_nm_passwd_file(password, runtime_dir)
             added = subprocess.run(
                 [
                     "nmcli", "connection", "add", "type", "wifi", "ifname", "*",
@@ -341,6 +378,7 @@ class Panel:
                 capture_output=True,
                 text=True,
                 timeout=15,
+                env=env,
             )
             connected = False
             if added.returncode == 0:
@@ -350,31 +388,20 @@ class Panel:
                     capture_output=True,
                     text=True,
                     timeout=90,
+                    env=env,
                 )
                 connected = result.returncode == 0
                 if not connected:
-                    subprocess.run(
-                        ["nmcli", "connection", "delete", "id", connection_id],
-                        check=False,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        timeout=10,
-                    )
+                    delete_profile()
         except (OSError, subprocess.TimeoutExpired):
             connected = False
-            subprocess.run(
-                ["nmcli", "connection", "delete", "id", connection_id],
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=10,
-            )
+            delete_profile()
         finally:
             try:
                 os.unlink(secret_file)
             except FileNotFoundError:
                 pass
-        GLib.idle_add(self.refresh)
+        GLib.idle_add(self.refresh_once)
         GLib.idle_add(
             lambda: run(
                 "notify-send", "Wi-Fi", f"{'Connected to' if connected else 'Could not connect to'} {ssid}"
@@ -385,7 +412,7 @@ class Panel:
         enabled, _ = wifi_state()
         if enabled is not None:
             run("nmcli", "radio", "wifi", "off" if enabled else "on")
-        GLib.timeout_add(500, self.refresh)
+        GLib.timeout_add(500, self.refresh_once)
 
     def open_audio(self, *_args) -> None:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -540,14 +567,19 @@ class Launcher:
         for app in Gio.AppInfo.get_all():
             if not isinstance(app, Gio.DesktopAppInfo):
                 continue
-            if app.get_nodisplay() or app.get_is_hidden() or not app.get_display_name():
+            if not app.should_show() or not app.get_display_name():
                 continue
             applications.append(app)
         return sorted(applications, key=lambda app: app.get_display_name().casefold())
 
     def filter_apps(self, entry: Gtk.SearchEntry) -> None:
         query = entry.get_text().strip().casefold()
-        filtered = [app for app in self.apps if query in app.get_display_name().casefold()]
+        filtered = [
+            app
+            for app in self.apps
+            if query in app.get_display_name().casefold()
+            or query in (app.get_generic_name() or "").casefold()
+        ]
         self.visible_apps = filtered[:80]
         self.render_apps(self.visible_apps)
 
@@ -596,6 +628,8 @@ class Launcher:
             app.launch([], None)
         except GLib.Error as error:
             print(f"my-dte: could not launch {app.get_display_name()}: {error}", file=sys.stderr)
+            run("notify-send", "Could not launch application", app.get_display_name())
+            return
         self.window.close()
 
 
@@ -647,12 +681,12 @@ class Settings:
 
 
 def main() -> int:
-    Gtk.init()
-    install_css()
     if "--version" in sys.argv:
         from . import __version__
         print(f"my-dte {__version__}")
         return 0
+    Gtk.init()
+    install_css()
     loop = GLib.MainLoop()
     if "--launcher" in sys.argv:
         window = Launcher().window
@@ -660,9 +694,6 @@ def main() -> int:
     elif "--settings" in sys.argv:
         window = Settings().window
         window.connect("close-request", lambda *_: (loop.quit(), False)[1])
-    elif "--network" in sys.argv:
-        panel = Panel()
-        panel.open_network()
     else:
         Panel()
     loop.run()

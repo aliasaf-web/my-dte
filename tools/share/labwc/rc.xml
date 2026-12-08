@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
+<!-- Project-authored defaults using labwc's documented format; see docs/SOURCES.md. -->
 <labwc_config>
   <desktops number="4"/>
   <keyboard>
