@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.deb
+*.buildinfo
+*.changes
+*.dsc
+*.tar.*
+build/
+dist/
+debian/.debhelper/
+debian/files
+debian/my-dte/

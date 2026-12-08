@@ -1,0 +1,31 @@
+import sys
+import unittest
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SessionMetadataTests(unittest.TestCase):
+    def test_labwc_configuration_is_well_formed_and_has_four_workspaces(self):
+        root = ET.parse(ROOT / "tools/share/labwc/rc.xml").getroot()
+        self.assertEqual(root.tag, "labwc_config")
+        self.assertEqual(root.find("desktops").attrib["number"], "4")
+        actions = [node.attrib.get("name") for node in root.findall(".//action")]
+        self.assertIn("GoToDesktop", actions)
+        self.assertIn("Execute", actions)
+
+    def test_wayland_session_points_to_installed_session_runner(self):
+        contents = (ROOT / "tools/share/wayland-sessions/my-dte.desktop").read_text()
+        self.assertIn("Exec=/usr/bin/my-dte-session", contents)
+        self.assertIn("DesktopNames=MyDTE;", contents)
+
+    def test_installer_is_debian_13_specific_and_does_not_use_remote_scripts(self):
+        contents = (ROOT / "tools/install-debian.sh").read_text()
+        self.assertIn('"${VERSION_ID:-}" != 13', contents)
+        self.assertNotIn("curl |", contents)
+        self.assertNotIn("wget |", contents)
+
+
+if __name__ == "__main__":
+    unittest.main()

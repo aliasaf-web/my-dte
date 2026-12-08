@@ -1,0 +1,9 @@
+#!/bin/sh
+# my-dte's session services; all are ordinary Debian user-session processes.
+command -v dbus-update-activation-environment >/dev/null 2>&1 && \
+    dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+command -v swaybg >/dev/null 2>&1 && swaybg -c '#151922' >/dev/null 2>&1 &
+command -v mako >/dev/null 2>&1 && mako >/dev/null 2>&1 &
+command -v swayidle >/dev/null 2>&1 && swayidle -w timeout 300 'swaylock -f' before-sleep 'swaylock -f' >/dev/null 2>&1 &
+command -v lxqt-policykit-agent >/dev/null 2>&1 && lxqt-policykit-agent >/dev/null 2>&1 &
+my-dte-shell >/dev/null 2>&1 &

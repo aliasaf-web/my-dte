@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+export PYTHONPATH="/usr/lib/my-dte${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m my_dte.shell "$@"
