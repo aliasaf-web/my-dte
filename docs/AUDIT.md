@@ -14,6 +14,7 @@
 - **Launcher correctness:** App discovery uses `Gio.AppInfo.should_show()` so hidden or desktop-restricted launchers are not shown. Search includes generic names. `--version` is checked before GTK display initialization, and launch errors are surfaced through a notification.
 - **Battery reporting:** Multiple packs are aggregated by energy/charge when sysfs exposes those values, falling back to the mean reported capacity. Battery and hardware-file parsing have unit coverage.
 - **Installer safety:** The installer is Debian-13-only, uses APT rather than downloading executable scripts, runs as root, temporarily masks greetd during dependency installation so its default greeter cannot take over before my-dte configuration is installed, and restores the mask on exit. Existing custom greetd configuration and per-user labwc files are preserved.
+- **Greeter environment isolation:** Fixed a session-start failure found during the user's first install: the greeter sets `XDG_CONFIG_HOME=/etc/greetd/xdg`, and gtkgreet can pass that into the authenticated session. `my-dte-session` now clears that greeter-only value before seeding the user's `~/.config/labwc` files.
 - **Package path review:** The Debian package's Python modules are installed explicitly under `/usr/lib/my-dte/my_dte`, matching the wrapper's `PYTHONPATH`. The checked installer remains the recommended way to configure greetd and NetworkManager on a fresh minimal host.
 
 ## Checks run

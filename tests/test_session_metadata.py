@@ -20,6 +20,12 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertIn("Exec=/usr/bin/my-dte-session", contents)
         self.assertIn("DesktopNames=MyDTE;", contents)
 
+    def test_user_session_clears_greeter_config_directory(self):
+        contents = (ROOT / "tools/my-dte-session").read_text()
+        self.assertIn('"${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg', contents)
+        self.assertIn("unset XDG_CONFIG_HOME", contents)
+        self.assertLess(contents.index("unset XDG_CONFIG_HOME"), contents.index("my-dte-user-setup"))
+
     def test_installer_is_debian_13_specific_and_does_not_use_remote_scripts(self):
         contents = (ROOT / "tools/install-debian.sh").read_text()
         self.assertIn('"${VERSION_ID:-}" != 13', contents)

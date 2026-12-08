@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
+# gtkgreet launches this after authentication from the greeter's compositor.
+# Do not let its isolated config directory redirect the user's labwc setup.
+if [ "${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg ]; then
+    unset XDG_CONFIG_HOME
+fi
 export XDG_SESSION_TYPE=wayland
 export XDG_SESSION_DESKTOP=my-dte
 export XDG_CURRENT_DESKTOP=MyDTE
