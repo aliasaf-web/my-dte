@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-# Start a clean user compositor session after greetd authenticates on the TTY.
-# Do not let a previously configured greeter path redirect the user's labwc setup.
+# Start a clean user compositor session after gtkgreet authenticates.
+# Do not let greeter-only paths or compositor sockets leak into the user session.
 if [ "${XDG_CONFIG_HOME:-}" = /etc/greetd/xdg ]; then
     unset XDG_CONFIG_HOME
 fi

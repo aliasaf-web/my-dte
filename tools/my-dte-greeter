@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
-# Use greetd's packaged terminal greeter, then start the user's Wayland session.
-# This avoids nesting one compositor inside another during authentication.
-exec /usr/sbin/agreety --cmd /usr/bin/my-dte-session
+# Run the graphical greeter as Cage's single fullscreen application.
+# Cage exits when gtkgreet hands the authenticated session back to greetd.
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=MyDTE-Greeter
+exec /usr/bin/cage -s -- /usr/bin/gtkgreet -c /usr/bin/my-dte-session

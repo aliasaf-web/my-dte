@@ -20,13 +20,12 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertIn("Exec=/usr/bin/my-dte-session", contents)
         self.assertIn("DesktopNames=MyDTE;", contents)
 
-    def test_greeter_authenticates_then_starts_the_session_directly(self):
+    def test_greeter_uses_graphical_layer_shell_and_starts_user_session(self):
         greeter = (ROOT / "tools/my-dte-greeter").read_text()
         installer = (ROOT / "tools/install-debian.sh").read_text()
         config = (ROOT / "tools/share/greetd/config.toml").read_text()
-        self.assertIn("/usr/sbin/agreety --cmd /usr/bin/my-dte-session", greeter)
-        self.assertNotIn("cage", installer)
-        self.assertNotIn("gtkgreet", installer)
+        self.assertIn("/usr/bin/cage -s -- /usr/bin/gtkgreet -c /usr/bin/my-dte-session", greeter)
+        self.assertIn("cage gtkgreet labwc", installer)
         self.assertIn('command = "/usr/bin/my-dte-greeter"', config)
         self.assertIn('user = "_greetd"', config)
         self.assertIn("command[[:space:]]*=.*agreety", installer)

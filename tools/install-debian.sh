@@ -51,7 +51,7 @@ trap restore_greeter_service EXIT HUP INT TERM
 
 apt-get update
 apt-get install -y --no-install-recommends \
-    labwc \
+    cage gtkgreet labwc \
     python3 python3-gi gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 \
     dbus-user-session network-manager nm-connection-editor \
     pipewire-audio pipewire-pulse wireplumber \
