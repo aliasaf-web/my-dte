@@ -10,7 +10,6 @@ Package: my-dte
 Architecture: all
 Depends:
  ${misc:Depends},
- cage,
  brightnessctl,
  bluez,
  blueman,
@@ -22,7 +21,6 @@ Depends:
  grim,
  dbus-user-session,
  greetd,
- gtkgreet,
  labwc,
  libnotify-bin,
  lxqt-policykit,

@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
-# Use the single-app compositor documented by gtkgreet for its greeter.
-# Cage exits when gtkgreet finishes, handing the VT back to greetd cleanly.
-exec /usr/bin/cage -s -- /usr/bin/gtkgreet -l -c /usr/bin/my-dte-session
+# Use greetd's packaged terminal greeter, then start the user's Wayland session.
+# This avoids nesting one compositor inside another during authentication.
+exec /usr/sbin/agreety --cmd /usr/bin/my-dte-session

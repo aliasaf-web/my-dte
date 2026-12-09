@@ -1,4 +1,4 @@
-# Project-specific greetd/gtkgreet wiring; syntax and CLI sources: docs/SOURCES.md.
+# Project-specific greetd/agreety wiring; syntax and CLI sources: docs/SOURCES.md.
 [terminal]
 vt = 1
 

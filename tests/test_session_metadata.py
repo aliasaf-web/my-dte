@@ -20,15 +20,22 @@ class SessionMetadataTests(unittest.TestCase):
         self.assertIn("Exec=/usr/bin/my-dte-session", contents)
         self.assertIn("DesktopNames=MyDTE;", contents)
 
-    def test_greeter_uses_gtkgreet_documented_cage_host(self):
+    def test_greeter_authenticates_then_starts_the_session_directly(self):
         greeter = (ROOT / "tools/my-dte-greeter").read_text()
         installer = (ROOT / "tools/install-debian.sh").read_text()
         config = (ROOT / "tools/share/greetd/config.toml").read_text()
-        self.assertIn("/usr/bin/cage -s -- /usr/bin/gtkgreet -l -c /usr/bin/my-dte-session", greeter)
-        self.assertIn("cage labwc", installer)
+        self.assertIn("/usr/sbin/agreety --cmd /usr/bin/my-dte-session", greeter)
+        self.assertNotIn("cage", installer)
+        self.assertNotIn("gtkgreet", installer)
         self.assertIn('command = "/usr/bin/my-dte-greeter"', config)
         self.assertIn('user = "_greetd"', config)
         self.assertIn("command[[:space:]]*=.*agreety", installer)
+
+    def test_existing_labwc_autostart_receives_panel_command_when_missing(self):
+        setup = (ROOT / "tools/my-dte-user-setup").read_text()
+        self.assertIn("if ! grep -Fq 'my-dte-shell'", setup)
+        self.assertIn("cat >>", setup)
+        self.assertIn("my-dte-shell >>", setup)
 
     def test_user_session_clears_greeter_config_directory(self):
         contents = (ROOT / "tools/my-dte-session").read_text()

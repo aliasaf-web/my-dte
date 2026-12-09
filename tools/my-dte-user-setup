@@ -11,3 +11,15 @@ for file in rc.xml autostart; do
         install -m "$mode" "/usr/share/my-dte/labwc/$file" "$config_dir/$file"
     fi
 done
+
+# Existing custom autostart files are preserved, but must still launch our
+# panel; append the one project-owned command only when it is absent.
+if ! grep -Fq 'my-dte-shell' "$config_dir/autostart"; then
+    cat >>"$config_dir/autostart" <<'EOF'
+
+# my-dte panel (added by my-dte-user-setup)
+state_dir=${XDG_STATE_HOME:-"$HOME/.local/state"}/my-dte
+mkdir -p "$state_dir" 2>/dev/null || true
+my-dte-shell >>"$state_dir/shell.log" 2>&1 &
+EOF
+fi
